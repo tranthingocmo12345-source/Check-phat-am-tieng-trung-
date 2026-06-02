@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra Phát âm Tiếng Trung</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            outline: none;
+            text-align: center;
+        }
+        input[type="text"]:focus {
+            border-color: #4CAF50;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .details {
+            font-size: 14px;
+            font-weight: normal;
+            color: #555;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Kiểm tra Phát âm Tiếng Trung</h2>
+    
+    <p>1. Nhập từ tiếng Trung mục tiêu (Chữ Hán):</p>
+    <input type="text" id="targetWord" placeholder="Ví dụ: 你好, 谢谢..." value="你好">
+    
+    <br>
+    <button id="startBtn">Bắt đầu đọc</button>
+    
+    <div id="resultBox" class="result-box">
+        <div id="statusText"></div>
+        <div id="detailsText" class="details"></div>
+    </div>
+</div>
+
+<script>
+    // Kiểm tra xem trình duyệt có hỗ trợ Web Speech API không
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
+        alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Hãy thử dùng Google Chrome hoặc Microsoft Edge.");
+    } else {
+        const recognition = new SpeechRecognition();
+        // Thiết lập ngôn ngữ là tiếng Trung Phổ Thông (Trung Quốc đại lục)
+        recognition.lang = 'zh-CN'; 
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        const startBtn = document.getElementById('startBtn');
+        const targetWordInput = document.getElementById('targetWord');
+        const resultBox = document.getElementById('resultBox');
+        const statusText = document.getElementById('statusText');
+        const detailsText = document.getElementById('detailsText');
+
+        startBtn.addEventListener('click', () => {
+            const targetWord = targetWordInput.value.trim();
+            if (!targetWord) {
+                alert("Vui lòng nhập từ tiếng Trung cần luyện tập!");
+                return;
+            }
+            
+            recognition.start();
+            startBtn.textContent = "Đang lắng nghe... Hãy nói đi!";
+            startBtn.disabled = true;
+            resultBox.style.display = "none";
+        });
+
+        recognition.onresult = (event) => {
+            const spokenWord = event.results[0][0].transcript.trim();
+            const targetWord = targetWordInput.value.trim();
+            
+            resultBox.style.display = "block";
+            
+            // So sánh kết quả nhận diện được với từ mục tiêu
+            if (spokenWord === targetWord) {
+                resultBox.className = "result-box success";
+                statusText.textContent = "Chính xác! 🎉";
+                detailsText.textContent = `Bạn đã đọc đúng từ: "${spokenWord}"`;
+            } else {
+                resultBox.className = "result-box error";
+                statusText.textContent = "Chưa đúng! ❌";
+                detailsText.textContent = `Từ mục tiêu: "${targetWord}" | Máy nghe thành: "${spokenWord}" (Hãy đối chiếu xem sai ở đâu nhé).`;
+            }
+        };
+
+        recognition.onspeechend = () => {
+            recognition.stop();
+            resetButton();
+        };
+
+        recognition.onerror = (event) => {
+            resultBox.style.display = "block";
+            resultBox.className = "result-box error";
+            statusText.textContent = "Có lỗi xảy ra!";
+            detailsText.textContent = "Lỗi: " + event.error + ". Hãy chắc chắn bạn đã cho phép quyền truy cập Microphone.";
+            resetButton();
+        };
+
+        function resetButton() {
+            startBtn.textContent = "Bắt đầu đọc";
+            startBtn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
